@@ -5,6 +5,19 @@ All notable changes to **Passable Status Summary Card** will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-01
+
+### Changed
+- **Material 3 Expressive (M3E) Design Overhaul**: Adopted full M3E `--m3-*` surface hierarchy, accent roles, harmonized semantic auto-colors, shape scale, spring motion curves, `:focus-visible` focus rings, `tabular-nums` metric readouts, and `@media (prefers-reduced-motion: reduce)` support.
+- **Surface Over-Tinting Cleanup**: Replaced `--secondary-background-color` on `.stat-block`, `.quick-action-btn`, `.progress-bar-bg`, `.progress-row-track`, `.ring-bg`, and editor `.list-item` containers with adaptive `--m3-surface` / `--m3-surface-high` / `--m3-surface-highest` containers.
+- **Expressive Quick Actions & Badges**: Upgraded `.quick-action-btn` (`38×38px`) and `.header-badge-pill` with pill-to-squircle `:active` corner-radius spring morphs.
+- **Resilient Lit Extraction & Grid Options**: Upgraded to 4-element Lit prototype extraction and added `getGridOptions()` (`min_columns: 4`) for Home Assistant Sections view compatibility.
+
+## [1.0.10] - 2026-10-03
+
+### Fixed
+- Deterministic sparkline SVG gradient ID and enlarged quick-action buttons (`36×36px`).
+
 ## [1.0.9] - 2026-10-02
 
 ### Added

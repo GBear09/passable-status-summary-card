@@ -1,6 +1,6 @@
 {
   "name": "passable-status-summary-card",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "It summarizes entity status and alerts. Don't expect a miracle.",
   "main": "passable-status-summary-card.js",
   "repository": {

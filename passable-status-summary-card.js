@@ -3,7 +3,7 @@
  * A flexible summary card for entities like Vehicles and System Nodes.
  */
 
-const CARD_VERSION = "1.0.10";
+const CARD_VERSION = "1.1.0";
 
 console.info(
   `%c PASSABLE-STATUS-SUMMARY-CARD %c v${CARD_VERSION} IS LOADED `,
@@ -12,7 +12,10 @@ console.info(
 );
 
 const LitElement = Object.getPrototypeOf(
-  customElements.get("hui-entities-card")
+  customElements.get("ha-panel-lovelace") ||
+    customElements.get("hui-entities-card") ||
+    customElements.get("hui-masonry-view") ||
+    customElements.get("hc-main")
 );
 const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
@@ -1398,6 +1401,10 @@ class StatusSummaryCardEditor extends LitElement {
 
   static get styles() {
     return css`
+      :host {
+        font-family: var(--ha-font-family-body, var(--font-family, inherit));
+        color: var(--md-sys-color-on-surface, var(--primary-text-color));
+      }
       ha-selector {
         display: block;
         margin-bottom: 16px;
@@ -1409,6 +1416,7 @@ class StatusSummaryCardEditor extends LitElement {
       h3 {
         margin-top: 24px;
         margin-bottom: 8px;
+        color: var(--md-sys-color-on-surface, var(--primary-text-color));
       }
       .section-header {
         display: flex;
@@ -1416,11 +1424,12 @@ class StatusSummaryCardEditor extends LitElement {
         align-items: center;
         margin-top: 24px;
         margin-bottom: 8px;
-        border-bottom: 1px solid var(--divider-color);
+        border-bottom: 1px solid var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.22)));
         padding-bottom: 8px;
       }
       .section-header h3 {
         margin: 0;
+        color: var(--md-sys-color-primary, var(--primary-color));
       }
       .list-editor {
         display: flex;
@@ -1428,11 +1437,10 @@ class StatusSummaryCardEditor extends LitElement {
         gap: 16px;
       }
       .list-item {
-        border: 1px solid var(--divider-color);
-        border-radius: 8px;
+        border: 1px solid var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.22)));
+        border-radius: var(--md-sys-shape-corner-large, 16px);
         padding: 16px;
-        padding-bottom: 16px;
-        background: var(--secondary-background-color);
+        background: var(--md-sys-color-surface-container, var(--card-background-color, rgba(128, 128, 128, 0.06)));
       }
       .item-header {
         display: flex;
@@ -1440,6 +1448,7 @@ class StatusSummaryCardEditor extends LitElement {
         align-items: center;
         font-weight: bold;
         margin-bottom: 12px;
+        color: var(--md-sys-color-on-surface, var(--primary-text-color));
       }
       .item-actions {
         display: flex;
@@ -1456,7 +1465,7 @@ class StatusSummaryCardEditor extends LitElement {
         max-width: 100%;
       }
       p {
-        color: var(--secondary-text-color);
+        color: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
         font-size: 0.9em;
       }
     `;
@@ -1620,6 +1629,15 @@ class StatusSummaryCard extends LitElement {
 
   getCardSize() {
     return 2;
+  }
+
+  getGridOptions() {
+    return {
+      columns: 12,
+      min_columns: 4,
+      rows: "auto",
+      min_rows: 2,
+    };
   }
 
   _evaluateAlert(alert) {
@@ -1838,7 +1856,7 @@ class StatusSummaryCard extends LitElement {
     }
     
     const areaPath = `${d} L 100 100 L 0 100 Z`;
-    const safeEntity = (this.config?.primary_info?.entity || "spark").replace(/[^a-z0-9]/gi, "_");
+    const safeEntity = (this.config?.primary_info?.entity || "spark").replace(/[^a-z0-9]/gi, "_")
     const gradId = `grad-${safeEntity}`;
 
     return html`
@@ -2095,13 +2113,13 @@ class StatusSummaryCard extends LitElement {
     
     // Palette for non-light secondary items (skips info-color to contrast with primary)
     const colorPalette = [
-        'var(--success-color, #4caf50)',
-        'var(--warning-color, #ff9800)',
-        'var(--error-color, #f44336)',
-        '#9c27b0', // Purple
-        '#00bcd4', // Cyan
-        '#e91e63', // Pink
-        '#3f51b5'  // Indigo
+        'var(--m3-good)',
+        'var(--m3-warn)',
+        'var(--m3-danger)',
+        'var(--m3-tertiary)',
+        'var(--m3-info)',
+        '#e91e63',
+        '#3f51b5'
     ];
     let paletteIndex = 0;
 
@@ -2153,10 +2171,12 @@ class StatusSummaryCard extends LitElement {
 
       const isOn = hbStateObj ? ['on', 'home', 'active', 'up', 'connected', 'true', 'online'].includes(String(hbStateObj.state).toLowerCase()) : true;
       if (!hbColor) {
-        hbColor = isOn ? 'var(--success-color, #22c55e)' : 'var(--error-color, #ef4444)';
+        hbColor = isOn ? 'var(--m3-good)' : 'var(--m3-danger)';
       }
       if (!hbBg) {
-        hbBg = isOn ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)';
+        hbBg = isOn
+          ? 'color-mix(in srgb, var(--m3-good) 16%, transparent)'
+          : 'color-mix(in srgb, var(--m3-danger) 16%, transparent)';
       }
 
       if (hbText || hbIcon) {
@@ -2393,9 +2413,9 @@ class StatusSummaryCard extends LitElement {
                     ) {
                         const isBattery = info.entity.includes('battery') || (stateObj.attributes && stateObj.attributes.device_class === 'battery');
                         if (isOn) {
-                            itemColor = isBattery ? 'var(--warning-color, #f39c12)' : 'var(--error-color, #e74c3c)';
+                            itemColor = isBattery ? 'var(--m3-warn)' : 'var(--m3-danger)';
                         } else {
-                            itemColor = 'var(--success-color, #2ecc71)';
+                            itemColor = 'var(--m3-good)';
                         }
                     }
                     // 4. Alert fallback for backwards compatibility
@@ -2507,16 +2527,79 @@ class StatusSummaryCard extends LitElement {
 
   static get styles() {
     return css`
+      :host {
+        display: block;
+        font-family: var(--ha-font-family-body, var(--font-family, inherit));
+
+        /* Material 3 Expressive Surface Hierarchy (Nerwyn Material You v5 + HA fallbacks) */
+        --m3-surface-low: var(--md-sys-color-surface-container-low, var(--card-background-color, #fff));
+        --m3-surface: var(--md-sys-color-surface-container, rgba(128, 128, 128, 0.08));
+        --m3-surface-high: var(--md-sys-color-surface-container-high, rgba(128, 128, 128, 0.12));
+        --m3-surface-highest: var(--md-sys-color-surface-container-highest, rgba(128, 128, 128, 0.16));
+        --m3-on-surface: var(--md-sys-color-on-surface, var(--primary-text-color));
+        --m3-on-surface-variant: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
+        --m3-outline-variant: var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.22)));
+
+        /* Material 3 Accent Roles */
+        --m3-primary: var(--md-sys-color-primary, var(--primary-color, #03a9f4));
+        --m3-on-primary: var(--md-sys-color-on-primary, var(--text-primary-color, #fff));
+        --m3-primary-container: var(--md-sys-color-primary-container, color-mix(in srgb, var(--m3-primary) 18%, transparent));
+        --m3-on-primary-container: var(--md-sys-color-on-primary-container, var(--m3-primary));
+        --m3-secondary-container: var(--md-sys-color-secondary-container, color-mix(in srgb, var(--m3-primary) 14%, var(--m3-surface-high)));
+        --m3-on-secondary-container: var(--md-sys-color-on-secondary-container, var(--m3-on-surface));
+        --m3-tertiary: var(--md-sys-color-tertiary, #9333ea);
+        --m3-tertiary-container: var(--md-sys-color-tertiary-container, color-mix(in srgb, var(--m3-tertiary) 18%, transparent));
+        --m3-on-tertiary-container: var(--md-sys-color-on-tertiary-container, var(--m3-tertiary));
+        --m3-error: var(--md-sys-color-error, var(--error-color, #dc2626));
+        --m3-error-container: var(--md-sys-color-error-container, color-mix(in srgb, var(--m3-error) 18%, transparent));
+        --m3-on-error-container: var(--md-sys-color-on-error-container, var(--m3-error));
+
+        /* Harmonized Semantic Colors */
+        --m3-good: var(--success-color, #16a34a);
+        --m3-warn: var(--warning-color, #d97706);
+        --m3-danger: var(--error-color, #dc2626);
+        --m3-info: var(--info-color, #0284c7);
+
+        /* Material 3 Expressive Shape Scale */
+        --m3-radius-card: var(--ha-card-border-radius, var(--md-sys-shape-corner-extra-large, 28px));
+        --m3-radius-inner: clamp(16px, calc(var(--ha-card-border-radius, 28px) - 8px), 20px);
+        --m3-radius-lg: var(--md-sys-shape-corner-large, 16px);
+        --m3-radius-md: var(--md-sys-shape-corner-medium, 12px);
+        --m3-radius-sm: var(--md-sys-shape-corner-small, 8px);
+        --m3-radius-full: var(--md-sys-shape-corner-full, 9999px);
+
+        /* Material 3 Expressive Spring Motion */
+        --m3-spatial-fast: var(--md-sys-motion-expressive-spatial-fast, 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90));
+        --m3-spatial-default: var(--md-sys-motion-expressive-spatial-default, 500ms cubic-bezier(0.38, 1.21, 0.22, 1.00));
+        --m3-effects-fast: var(--md-sys-motion-expressive-effects-fast, 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00));
+        --m3-effects-default: var(--md-sys-motion-expressive-effects-default, 200ms cubic-bezier(0.34, 0.80, 0.34, 1.00));
+
+        /* State Layers & Focus */
+        --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
+        --m3-state-press: color-mix(in srgb, var(--m3-on-surface) 12%, transparent);
+        --m3-focus-ring: var(--wa-focus-ring, 3px solid var(--md-sys-color-secondary, var(--m3-primary)));
+      }
+
+      ha-card:focus-visible,
+      .clickable-item:focus-visible,
+      .quick-action-btn:focus-visible,
+      .header-badge-pill:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: 2px;
+      }
+
       ha-card {
         cursor: pointer;
         overflow: hidden;
-        border-radius: var(--ha-card-border-radius, 12px);
-        transition: box-shadow 0.15s ease-in-out;
+        border-radius: var(--m3-radius-card);
+        background: var(--ha-card-background, var(--m3-surface-low));
+        box-shadow: var(--ha-card-box-shadow, var(--md-sys-elevation-level1, 0 2px 4px rgba(0, 0, 0, 0.1)));
+        color: var(--m3-on-surface);
+        transition: box-shadow var(--m3-effects-default);
         position: relative;
-        background: var(--ha-card-background, var(--card-background-color, white));
       }
       ha-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        box-shadow: var(--ha-card-box-shadow, var(--md-sys-elevation-level2, 0 4px 12px rgba(0, 0, 0, 0.15)));
       }
       .card-background-overlay {
         position: absolute;
@@ -2526,14 +2609,14 @@ class StatusSummaryCard extends LitElement {
         bottom: 0;
         pointer-events: none;
         z-index: 0;
-        transition: background 0.3s ease, opacity 0.3s ease;
+        transition: background var(--m3-effects-default), opacity var(--m3-effects-default);
       }
       .clickable-item {
         cursor: pointer;
-        transition: opacity 0.2s ease;
+        transition: opacity var(--m3-effects-fast);
       }
       .clickable-item:hover {
-        opacity: 0.75;
+        opacity: 0.85;
       }
       .sparkline-container {
         position: absolute;
@@ -2568,27 +2651,27 @@ class StatusSummaryCard extends LitElement {
         min-width: 0;
       }
       .title {
-        font-size: 1.15em;
-        font-weight: 600;
+        font-family: var(--ha-font-family-heading, var(--font-family, inherit));
+        font-size: var(--md-sys-typescale-title-medium-size, 1.12em);
+        font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 600);
         margin: 0;
         line-height: 1.2;
-        color: var(--primary-text-color);
+        color: var(--m3-on-surface);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .title-icon, .main-icon {
-        color: var(--state-icon-color, var(--primary-text-color));
+        color: var(--state-icon-color, var(--m3-on-surface));
         width: 32px;
         height: 32px;
         --mdc-icon-size: 32px;
         flex-shrink: 0;
       }
       .subtitle {
-        color: var(--secondary-text-color, #757575);
-        font-size: 0.85em;
-        margin: 0;
-        margin-top: 2px;
+        color: var(--m3-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size, 0.85em);
+        margin: 2px 0 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2597,55 +2680,66 @@ class StatusSummaryCard extends LitElement {
         max-height: 44px;
         max-width: 110px;
         object-fit: contain;
-        border-radius: 4px;
+        border-radius: var(--m3-radius-sm);
         flex-shrink: 0;
       }
       .quick-actions-row {
         display: flex;
         flex-direction: row;
         gap: 8px;
-        margin-top: 4px;
+        margin-top: 6px;
       }
       .quick-action-btn {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 36px; min-width: 36px; height: 36px; min-height: 36px;
-        /* height set above */
-        border-radius: 50%;
-        background-color: var(--secondary-background-color, rgba(120, 120, 120, 0.2));
-        color: var(--primary-text-color);
+        width: 38px;
+        min-width: 38px;
+        height: 38px;
+        min-height: 38px;
+        border-radius: var(--m3-radius-full);
+        background-color: var(--m3-surface-high);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        color: var(--m3-on-surface);
         cursor: pointer;
-        transition: background-color 0.2s, opacity 0.2s;
+        transition: background-color var(--m3-effects-fast), color var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
       }
       .quick-action-btn:hover {
-        background-color: var(--primary-color, rgba(120, 120, 120, 0.4));
-        opacity: 0.9;
+        background-color: var(--m3-secondary-container);
+        color: var(--m3-on-secondary-container);
+      }
+      .quick-action-btn:active {
+        border-radius: var(--m3-radius-md);
+        transform: scale(0.92);
       }
       .quick-action-btn ha-icon {
-        --mdc-icon-size: 16px;
+        --mdc-icon-size: 18px;
       }
       .header-badge-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 3px 10px;
-        border-radius: 9999px;
-        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: var(--m3-radius-full);
+        font-size: var(--md-sys-typescale-label-medium-size, 0.75rem);
         font-weight: 600;
         cursor: pointer;
         flex-shrink: 0;
         white-space: nowrap;
         user-select: none;
-        transition: opacity 0.15s ease;
+        transition: opacity var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
       }
       .header-badge-pill:hover {
-        opacity: 0.85;
+        opacity: 0.88;
+      }
+      .header-badge-pill:active {
+        border-radius: var(--m3-radius-sm);
+        transform: scale(0.95);
       }
       .header-badge-dot {
         width: 7px;
         height: 7px;
-        border-radius: 50%;
+        border-radius: var(--m3-radius-full);
         flex-shrink: 0;
       }
       .stat-blocks-grid {
@@ -2655,25 +2749,28 @@ class StatusSummaryCard extends LitElement {
         margin-top: 10px;
       }
       .stat-block {
-        background: var(--secondary-background-color, rgba(128, 128, 128, 0.12));
-        border: 1px solid var(--divider-color, rgba(255, 255, 255, 0.08));
-        border-radius: 10px;
+        background: var(--m3-surface);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        border-radius: var(--m3-radius-md);
         padding: 8px 10px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         min-height: 52px;
         box-sizing: border-box;
-        transition: background 0.15s ease, border-color 0.15s ease;
+        transition: background var(--m3-effects-fast), border-color var(--m3-effects-fast), transform var(--m3-spatial-fast);
       }
       .stat-block:hover {
-        background: var(--secondary-background-color, rgba(128, 128, 128, 0.18));
-        border-color: rgba(var(--rgb-primary-color, 3, 169, 244), 0.35);
+        background: var(--m3-surface-high);
+        border-color: color-mix(in srgb, var(--m3-primary) 38%, transparent);
+      }
+      .stat-block:active {
+        transform: scale(0.98);
       }
       .stat-block-label {
-        font-size: 0.62rem;
+        font-size: 0.65rem;
         font-weight: 700;
-        color: var(--secondary-text-color, #888);
+        color: var(--m3-on-surface-variant);
         text-transform: uppercase;
         letter-spacing: 0.04em;
         white-space: nowrap;
@@ -2691,13 +2788,14 @@ class StatusSummaryCard extends LitElement {
       .stat-block-icon {
         --mdc-icon-size: 14px;
         margin-right: 3px;
-        color: var(--primary-color);
+        color: var(--m3-primary);
         align-self: center;
       }
       .stat-block-value {
         font-size: 1.05rem;
         font-weight: 800;
-        color: var(--primary-text-color);
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface);
         line-height: 1.15;
         white-space: nowrap;
         overflow: hidden;
@@ -2706,12 +2804,12 @@ class StatusSummaryCard extends LitElement {
       .stat-block-unit {
         font-size: 0.7rem;
         font-weight: 600;
-        color: var(--secondary-text-color, #888);
+        color: var(--m3-on-surface-variant);
         margin-left: 2px;
       }
       .stat-block-caption {
-        font-size: 0.62rem;
-        color: var(--secondary-text-color, #888);
+        font-size: 0.65rem;
+        color: var(--m3-on-surface-variant);
         margin-top: 2px;
         white-space: nowrap;
         overflow: hidden;
@@ -2729,11 +2827,11 @@ class StatusSummaryCard extends LitElement {
         align-items: center;
         gap: 10px;
         padding: 4px 6px;
-        border-radius: 8px;
-        transition: background 0.15s ease;
+        border-radius: var(--m3-radius-sm);
+        transition: background var(--m3-effects-fast);
       }
       .progress-row-item:hover {
-        background: rgba(128, 128, 128, 0.08);
+        background: var(--m3-state-hover);
       }
       .progress-row-lead {
         display: flex;
@@ -2746,13 +2844,13 @@ class StatusSummaryCard extends LitElement {
       .progress-row-dot {
         width: 6px;
         height: 6px;
-        border-radius: 50%;
+        border-radius: var(--m3-radius-full);
         flex-shrink: 0;
       }
       .progress-row-name {
         font-size: 0.78rem;
         font-weight: 600;
-        color: var(--primary-text-color);
+        color: var(--m3-on-surface);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2760,16 +2858,16 @@ class StatusSummaryCard extends LitElement {
       .progress-row-track {
         flex: 1;
         height: 6px;
-        background: rgba(128, 128, 128, 0.2);
-        border-radius: 9999px;
+        background: var(--m3-surface-highest);
+        border-radius: var(--m3-radius-full);
         overflow: hidden;
         position: relative;
         min-width: 50px;
       }
       .progress-row-fill {
         height: 100%;
-        border-radius: 9999px;
-        transition: width 0.3s ease;
+        border-radius: var(--m3-radius-full);
+        transition: width var(--m3-spatial-default);
       }
       .progress-row-values {
         display: flex;
@@ -2780,13 +2878,15 @@ class StatusSummaryCard extends LitElement {
       .progress-row-pct {
         font-size: 0.78rem;
         font-weight: 700;
-        color: var(--primary-text-color);
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface);
         min-width: 34px;
         text-align: right;
       }
       .progress-row-secondary {
         font-size: 0.72rem;
-        color: var(--secondary-text-color, #888);
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface-variant);
         min-width: 30px;
         text-align: right;
       }
@@ -2803,13 +2903,15 @@ class StatusSummaryCard extends LitElement {
       .primary-value {
         font-size: 1.8em;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
         line-height: 1.1;
-        color: var(--primary-text-color);
+        color: var(--m3-on-surface);
       }
       .primary-value-small {
         font-size: 1em;
         font-weight: 600;
-        color: var(--primary-text-color);
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface);
         white-space: nowrap;
         margin-left: auto;
       }
@@ -2817,11 +2919,11 @@ class StatusSummaryCard extends LitElement {
         font-size: 0.5em;
         margin-left: 2px;
         font-weight: normal;
-        color: var(--secondary-text-color);
+        color: var(--m3-on-surface-variant);
       }
       .primary-name {
         font-size: 0.8em;
-        color: var(--secondary-text-color);
+        color: var(--m3-on-surface-variant);
         text-transform: uppercase;
         letter-spacing: 0.5px;
         white-space: nowrap;
@@ -2853,14 +2955,14 @@ class StatusSummaryCard extends LitElement {
       .progress-bar-bg {
         width: 100%;
         height: 7px;
-        background: var(--secondary-background-color, rgba(120, 120, 120, 0.2));
-        border-radius: 4px;
+        background: var(--m3-surface-highest);
+        border-radius: var(--m3-radius-full);
         overflow: hidden;
       }
       .progress-bar-fill {
         height: 100%;
-        border-radius: 4px;
-        transition: width 0.3s ease, background-color 0.3s ease;
+        border-radius: var(--m3-radius-full);
+        transition: width var(--m3-spatial-default), background-color var(--m3-effects-default);
       }
 
       .secondary-row {
@@ -2902,20 +3004,21 @@ class StatusSummaryCard extends LitElement {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--state-icon-color, var(--secondary-text-color));
+        color: var(--state-icon-color, var(--m3-on-surface-variant));
       }
       .secondary-name {
-        color: var(--secondary-text-color);
+        color: var(--m3-on-surface-variant);
       }
       .secondary-value {
-        font-weight: 500;
-        font-size: 1.1em;
-        color: var(--primary-text-color);
+        font-weight: 600;
+        font-size: 1.05em;
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface);
       }
       .extra-info-sublabel {
         font-size: 0.75em;
-        color: var(--secondary-text-color);
-        opacity: 0.8;
+        color: var(--m3-on-surface-variant);
+        opacity: 0.85;
         margin-top: 2px;
       }
       
@@ -2937,14 +3040,14 @@ class StatusSummaryCard extends LitElement {
       }
       .ring-bg {
         fill: none;
-        stroke: var(--secondary-background-color, rgba(120, 120, 120, 0.2));
+        stroke: var(--m3-surface-highest);
         stroke-width: 4;
       }
       .ring-fill {
         fill: none;
         stroke-width: 4;
         stroke-linecap: round;
-        transition: stroke-dashoffset 0.5s ease;
+        transition: stroke-dashoffset var(--m3-spatial-default);
       }
       .ring-value-container {
         position: absolute;
@@ -2958,7 +3061,8 @@ class StatusSummaryCard extends LitElement {
       }
       .ring-value {
         font-weight: 600;
-        color: var(--primary-text-color);
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface);
         text-align: center;
         line-height: 1;
       }
@@ -2971,7 +3075,7 @@ class StatusSummaryCard extends LitElement {
       }
       .ring-label {
         font-size: 0.75em;
-        color: var(--secondary-text-color);
+        color: var(--m3-on-surface-variant);
         text-align: left;
         max-width: 60px;
         overflow: hidden;
@@ -2992,7 +3096,7 @@ class StatusSummaryCard extends LitElement {
         align-items: center;
         width: 24px;
         height: 24px;
-        color: var(--state-icon-color);
+        color: var(--state-icon-color, var(--m3-on-surface-variant));
       }
       .status-icon-indicator ha-state-icon {
         width: 20px;
@@ -3004,14 +3108,24 @@ class StatusSummaryCard extends LitElement {
         align-items: center;
         width: 24px;
         height: 24px;
-        border-radius: 50%;
-        color: white;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        border-radius: var(--m3-radius-full);
+        color: #ffffff;
+        box-shadow: var(--md-sys-elevation-level1, 0 2px 4px rgba(0, 0, 0, 0.2));
         margin-left: 4px;
       }
       .alert-indicator ha-icon {
         width: 16px;
         height: 16px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     `;
   }
