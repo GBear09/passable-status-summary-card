@@ -5,6 +5,12 @@ All notable changes to **Passable Status Summary Card** will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-02
+
+### Changed
+- **M3E Linear Progress Bars**: Upgraded progress rows and gauge progress bars with a 4px gap between active fill and `--m3-secondary-container` inactive track, plus a 4px stop indicator dot (`::after`).
+- **Ripples & Touch Targets**: Added `<ha-ripple>` with `position: relative; overflow: hidden;` to interactive stat blocks, progress rows, quick actions, header badges, alerts, rings, and secondary items, with 32–38px+ touch targets and mobile-safe flex shrinking.
+
 ## [1.1.0] - 2026-12-01
 
 ### Changed

@@ -3,7 +3,7 @@
  * A flexible summary card for entities like Vehicles and System Nodes.
  */
 
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 
 console.info(
   `%c PASSABLE-STATUS-SUMMARY-CARD %c v${CARD_VERSION} IS LOADED `,
@@ -1889,6 +1889,7 @@ class StatusSummaryCard extends LitElement {
         }}
         title="${badge.entityId ? `${badge.entityId}: ${badge.text}` : badge.text}"
       >
+        <ha-ripple></ha-ripple>
         ${badge.icon
           ? html`<ha-icon icon="${badge.icon}" style="--mdc-icon-size: 13px; color: ${badge.color};"></ha-icon>`
           : html`<span class="header-badge-dot" style="background: ${badge.color};"></span>`
@@ -1951,6 +1952,7 @@ class StatusSummaryCard extends LitElement {
                 }
               }}
             >
+              <ha-ripple></ha-ripple>
               ${label ? html`<div class="stat-block-label">${label}</div>` : ''}
               <div class="stat-block-value-row">
                 ${block.icon ? html`<ha-icon icon="${block.icon}" class="stat-block-icon"></ha-icon>` : ''}
@@ -2030,12 +2032,14 @@ class StatusSummaryCard extends LitElement {
                 }
               }}
             >
+              <ha-ripple></ha-ripple>
               <div class="progress-row-lead">
                 ${showDot ? html`<span class="progress-row-dot" style="background-color: ${dotColor};"></span>` : ''}
                 <span class="progress-row-name">${label}</span>
               </div>
               <div class="progress-row-track">
-                <div class="progress-row-fill" style="width: ${pct}%; background-color: ${fillColor};"></div>
+                ${pct > 0 ? html`<div class="progress-row-fill" style="width: ${pct}%; background-color: ${fillColor};"></div>` : ''}
+                ${pct < 100 ? html`<div class="progress-row-rest"></div>` : ''}
               </div>
               <div class="progress-row-values">
                 <span class="progress-row-pct">${stateVal}${unitVal}</span>
@@ -2249,6 +2253,7 @@ class StatusSummaryCard extends LitElement {
                              @click=${(ev) => ev.stopPropagation()}
                              title="${action.name || ''}"
                              style="${bgStyle}">
+                          <ha-ripple></ha-ripple>
                           ${actionIcon ? html`<ha-icon icon="${actionIcon}" style="${iconStyle}"></ha-icon>` : ''}
                         </div>
                       `;
@@ -2316,6 +2321,7 @@ class StatusSummaryCard extends LitElement {
                     
                     ${(this.config.show_header_alerts !== false) ? activeAlerts.map(alert => html`
                       <div class="alert-indicator clickable-item" style="background-color: ${alert.color || 'var(--error-color)'};" title="${alert.entity}" @click=${(ev) => this._handleAlertClick(ev, alert)}>
+                        <ha-ripple></ha-ripple>
                         <ha-icon icon="${alert.icon || 'mdi:alert'}"></ha-icon>
                       </div>
                     `) : ''}
@@ -2329,7 +2335,8 @@ class StatusSummaryCard extends LitElement {
                       <span class="primary-value-small">${primaryState}${primaryUnit}</span>
                     </div>
                     <div class="progress-bar-bg">
-                      <div class="progress-bar-fill" style="width: ${gaugePct}%; background: ${primaryColor};"></div>
+                      ${gaugePct > 0 ? html`<div class="progress-bar-fill" style="width: ${gaugePct}%; background: ${primaryColor};"></div>` : ''}
+                      ${gaugePct < 100 ? html`<div class="progress-bar-rest"></div>` : ''}
                     </div>
                   </div>
                 ` : html`
@@ -2454,6 +2461,7 @@ class StatusSummaryCard extends LitElement {
 
                         return html`
                             <div class="ring-wrapper clickable-item" @click=${(ev) => this._handleEntityClick(ev, info.entity)}>
+                                <ha-ripple></ha-ripple>
                                 <div class="ring-container" title="${displayLabel}">
                                     <svg viewBox="0 0 50 50" class="ring-svg">
                                         <circle class="ring-bg" cx="25" cy="25" r="${radius}"></circle>
@@ -2484,6 +2492,7 @@ class StatusSummaryCard extends LitElement {
                     // Default or Grid gauge rendering
                     return html`
                         <div class="secondary-item secondary-item-gauge clickable-item" style="flex: 1 1 100%;" @click=${(ev) => this._handleEntityClick(ev, info.entity)}>
+                            <ha-ripple></ha-ripple>
                             <div class="progress-container" style="max-width: 100%;">
                                 <div class="progress-labels">
                                     <div style="display: flex; flex-direction: column;">
@@ -2496,7 +2505,8 @@ class StatusSummaryCard extends LitElement {
                                     <span class="secondary-value">${stateVal}${unitVal}</span>
                                 </div>
                                 <div class="progress-bar-bg">
-                                    <div class="progress-bar-fill" style="width: ${sGaugePct}%; background: ${itemColor === 'var(--primary-text-color)' ? 'var(--info-color, var(--primary-color))' : itemColor};"></div>
+                                    ${sGaugePct > 0 ? html`<div class="progress-bar-fill" style="width: ${sGaugePct}%; background: ${itemColor === 'var(--primary-text-color)' ? 'var(--info-color, var(--primary-color))' : itemColor};"></div>` : ''}
+                                    ${sGaugePct < 100 ? html`<div class="progress-bar-rest"></div>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -2505,6 +2515,7 @@ class StatusSummaryCard extends LitElement {
 
                 return html`
                   <div class="secondary-item clickable-item" @click=${(ev) => this._handleEntityClick(ev, info.entity)}>
+                    <ha-ripple></ha-ripple>
                     ${!info.hide_icon ? (info.icon 
                         ? html`<ha-icon class="secondary-icon" icon="${info.icon}" style="color: ${itemColor === 'var(--primary-text-color)' ? 'var(--state-icon-color)' : itemColor}"></ha-icon>` 
                         : (stateObj ? html`<ha-state-icon class="secondary-icon" .hass=${this.hass} .stateObj=${stateObj} style="color: ${itemColor === 'var(--primary-text-color)' ? 'var(--state-icon-color)' : itemColor}"></ha-state-icon>` : ''))
@@ -2690,6 +2701,8 @@ class StatusSummaryCard extends LitElement {
         margin-top: 6px;
       }
       .quick-action-btn {
+        position: relative;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2716,6 +2729,10 @@ class StatusSummaryCard extends LitElement {
         --mdc-icon-size: 18px;
       }
       .header-badge-pill {
+        position: relative;
+        overflow: hidden;
+        min-height: 32px;
+        box-sizing: border-box;
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -2749,6 +2766,8 @@ class StatusSummaryCard extends LitElement {
         margin-top: 10px;
       }
       .stat-block {
+        position: relative;
+        overflow: hidden;
         background: var(--m3-surface);
         border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         border-radius: var(--m3-radius-md);
@@ -2823,6 +2842,10 @@ class StatusSummaryCard extends LitElement {
         margin-top: 10px;
       }
       .progress-row-item {
+        position: relative;
+        overflow: hidden;
+        min-height: 36px;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -2837,9 +2860,9 @@ class StatusSummaryCard extends LitElement {
         display: flex;
         align-items: center;
         gap: 6px;
-        min-width: 90px;
-        max-width: 140px;
-        flex-shrink: 0;
+        min-width: 0;
+        max-width: 120px;
+        flex-shrink: 1;
       }
       .progress-row-dot {
         width: 6px;
@@ -2858,16 +2881,38 @@ class StatusSummaryCard extends LitElement {
       .progress-row-track {
         flex: 1;
         height: 6px;
-        background: var(--m3-surface-highest);
+        background: transparent;
         border-radius: var(--m3-radius-full);
-        overflow: hidden;
         position: relative;
+        display: flex;
+        align-items: center;
+        gap: 4px;
         min-width: 50px;
+      }
+      .progress-row-track::after {
+        content: "";
+        position: absolute;
+        right: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--m3-primary);
+        pointer-events: none;
       }
       .progress-row-fill {
         height: 100%;
+        flex-shrink: 0;
         border-radius: var(--m3-radius-full);
         transition: width var(--m3-spatial-default);
+      }
+      .progress-row-rest {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        background: var(--m3-secondary-container);
+        border-radius: var(--m3-radius-full);
       }
       .progress-row-values {
         display: flex;
@@ -2931,7 +2976,7 @@ class StatusSummaryCard extends LitElement {
       
       .progress-container {
         width: 100%;
-        min-width: 130px;
+        min-width: 0;
         max-width: 170px;
         margin-top: 4px;
         display: flex;
@@ -2953,16 +2998,39 @@ class StatusSummaryCard extends LitElement {
         white-space: nowrap;
       }
       .progress-bar-bg {
+        position: relative;
         width: 100%;
         height: 7px;
-        background: var(--m3-surface-highest);
+        background: transparent;
         border-radius: var(--m3-radius-full);
-        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .progress-bar-bg::after {
+        content: "";
+        position: absolute;
+        right: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--m3-primary);
+        pointer-events: none;
       }
       .progress-bar-fill {
         height: 100%;
+        flex-shrink: 0;
         border-radius: var(--m3-radius-full);
         transition: width var(--m3-spatial-default), background-color var(--m3-effects-default);
+      }
+      .progress-bar-rest {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        background: var(--m3-secondary-container);
+        border-radius: var(--m3-radius-full);
       }
 
       .secondary-row {
@@ -2988,6 +3056,12 @@ class StatusSummaryCard extends LitElement {
       }
 
       .secondary-item {
+        position: relative;
+        overflow: hidden;
+        min-height: 36px;
+        padding: 4px 6px;
+        border-radius: var(--m3-radius-sm);
+        box-sizing: border-box;
         font-size: 0.9em;
         display: flex;
         align-items: center;
@@ -3023,6 +3097,11 @@ class StatusSummaryCard extends LitElement {
       }
       
       .ring-wrapper {
+        position: relative;
+        overflow: hidden;
+        padding: 6px;
+        border-radius: var(--m3-radius-md);
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3103,6 +3182,8 @@ class StatusSummaryCard extends LitElement {
         height: 20px;
       }
       .alert-indicator {
+        position: relative;
+        overflow: hidden;
         display: flex;
         justify-content: center;
         align-items: center;
